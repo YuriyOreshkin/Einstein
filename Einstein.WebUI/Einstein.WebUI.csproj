@@ -425,7 +425,6 @@
     <Content Include="Views\Order\Terms.cshtml" />
     <Content Include="Views\PaymentSettingsService\Settings.cshtml" />
     <Content Include="Views\Users\Index.cshtml" />
-    <Content Include="Views\Order\ETicket.cshtml" />
     <Content Include="Views\MailingSettingsService\Settings.cshtml" />
     <Content Include="Views\Templates\Index.cshtml" />
     <Content Include="Views\Scheduler\Events.cshtml" />

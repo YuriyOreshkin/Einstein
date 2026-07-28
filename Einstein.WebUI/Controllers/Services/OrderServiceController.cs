@@ -53,8 +53,9 @@ namespace Einstein.WebUI.Controllers.Services
             {
                 return RedirectToAction("Index", "Order");
             }
+
             return RedirectToAction("Ticket", "TicketTemplateService", order);
-            //return View("~/Views/Order/ETicket.cshtml", order);
+           
         }
         [HttpPost]
         public ActionResult Pdf_Export_Save(string contentType, string base64, string fileName)
