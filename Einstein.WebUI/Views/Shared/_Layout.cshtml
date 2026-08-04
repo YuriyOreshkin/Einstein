@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html> 
+<html>
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,30 +19,47 @@
         kendo.culture("ru-RU");
     </script>
 </head>
- @if (User.Identity.IsAuthenticated) 
-{ 
-       @(Html.Kendo().Menu()
-           .Name("mainMenu")
-           .Items(item=>
-           {
-           //item.Add().Text("Заявка").Action("Index", "Order");
-           item.Add().Encoded(false).Text("<span class=\"k-icon k-i-grid\"></span>Заявки").Action("GridView", "Order");
-     item.Add().Encoded(false).Text("<span class=\"k-icon k-i-calendar\"></span>Календарь").Action("Index", "Scheduler");
-     if (User.IsInRole("1"))
-     {
-         item.Add().Encoded(false).Text("<span class=\"k-icon k-i-gear\"></span>Администрирование").Items(items =>
-         {
-             items.Add().Encoded(false).Text("<span class=\"k-icon k-i-settings\"></span>Настройки").Action("Settings", "Admin");
-             items.Add().Encoded(false).Text("<span class=\"k-icon k-i-user\"></span>Пользователи").Action("Index", "Users");
-             items.Add().Encoded(false).Text("<span class=\"k-icon k-i-table-align-middle-center\"></span>Шаблоны").Action("Index", "Templates");
-         });
-     }
-     item.Add().Encoded(false).Text("<span class=\"k-icon k-i-logout\"></span>Выход").Action("LogOff", "Account").HtmlAttributes(new { style="float:right;"});
- })
-    )
-}
-<body>
 
+<body>
+      @if (User.Identity.IsAuthenticated)
+      {
+             <header class="main-header">
+                 <button id="menuToggleButton" class="k-rpanel-toggle k-button k-menu">
+                     <span class="k-icon k-i-menu"></span>
+
+                 </button>
+  
+                    @(Html.Kendo().ResponsivePanel()
+                          .Name("mainMenuPanel")
+                          .Breakpoint(992)
+                          .AutoClose(true)
+                          .Orientation("left")
+                          .ToggleButton("#menuToggleButton")
+                          .Content(@<text>
+                          @(Html.Kendo().Menu()
+                             .Name("mainMenu")
+                             .Items(itemMenu =>
+                             {
+                                 //item.Add().Text("Заявка").Action("Index", "Order");
+                                 itemMenu.Add().Encoded(false).Text("<span class=\"k-icon k-i-grid\"></span>Заявки").Action("GridView", "Order");
+                                 itemMenu.Add().Encoded(false).Text("<span class=\"k-icon k-i-calendar\"></span>Календарь").Action("Index", "Scheduler");
+                                 if (User.IsInRole("1"))
+                                 {
+                                     itemMenu.Add().Encoded(false).Text("<span class=\"k-icon k-i-gear\"></span>Администрирование").Items(items =>
+                                     {
+                                         items.Add().Encoded(false).Text("<span class=\"k-icon k-i-settings\"></span>Настройки").Action("Settings", "Admin");
+                                         items.Add().Encoded(false).Text("<span class=\"k-icon k-i-user\"></span>Пользователи").Action("Index", "Users");
+                                         items.Add().Encoded(false).Text("<span class=\"k-icon k-i-table-align-middle-center\"></span>Шаблоны").Action("Index", "Templates");
+                                     });
+                                 }
+                                 itemMenu.Add().Encoded(false).Text("<span class=\"k-icon k-i-logout\"></span>Выход").Action("LogOff", "Account").HtmlAttributes(new { style = "float:right;" });
+                             })
+                           )
+                       </text>)
+                 )
+    
+            </header>
+      }
     @RenderBody()
 
     @(Html.Kendo().Notification()
@@ -52,12 +69,31 @@
                .AutoHideAfter(0)
                .Button(true)
     )
-    
+
 </body>
-   
+
 </html>
 <script>
+
+    $(window).on("resize", function () {
+        
+        var menu = $("#mainMenu").data("kendoMenu"); if (menu) {
+            if ($(window).width() < 992) {
+                // Switch menu to vertical flow for mobile layouts 
+                menu.options.orientation = "vertical";
+            }
+            else {
+                // Restore normal horizontal header menu behavior 
+                menu.options.orientation = "horizontal";
+            }
+            // Force redraw of the component state 
+            menu.setOptions({ orientation: menu.options.orientation });
+        }
+    });
+
+
  
+
     function onShow(e) {
         if (e.sender.getNotifications().length == 1) {
             var element = e.element.parent(),
@@ -116,3 +152,64 @@
     }
 
 </script>
+<style>
+    .main-header {
+        display: flex;
+        align-items: center;
+        background-color: #f3f3f4;
+        height: 38px;
+    }
+
+    #menuToggleButton {
+        display: none;
+        padding: 0.5em 1.1em 0.4em;
+        line-height: 1.34em;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+        height: 36px;
+    }
+
+
+    #mainMenuPanel{
+        overflow: visible !important
+    }
+
+    #mainMenuPanel {
+        z-index: 10002 !important
+    }
+
+    .k-menu-popup {
+        z-index: 10003 !important
+    }
+   @@media (min-width: 992px){
+       #mainMenuPanel{
+           display:block;
+           flex-grow: 1;
+       }
+
+    #mainMenu .k-menu-horizontal {
+        border: none;
+        background: transparent;
+        
+    }
+   }
+
+   @@media(max-width : 991px){
+       #menuToggleButton{
+           display: inline-flex;
+           align-items: center;
+           gap: 5px;
+           margin-right : 15px;
+       }
+    #mainMenu .k--item {
+        display: block;
+        float: none;
+        
+    }
+    #mainMenu {
+        border: none;
+    }
+   }
+</style>
