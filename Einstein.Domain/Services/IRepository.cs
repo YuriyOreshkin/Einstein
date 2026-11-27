@@ -27,6 +27,10 @@ namespace Einstein.Domain.Services
         IQueryable<PAYMENT> Payments { get; }
         void AddPayment(PAYMENT payment);
 
+        IQueryable<CATEGORY> Categories { get; }
+        void AddCategory(CATEGORY category);
+        void UpdateCategory(CATEGORY category);
+        void DeleteCategory(CATEGORY category);
 
-        }
+    }
 }

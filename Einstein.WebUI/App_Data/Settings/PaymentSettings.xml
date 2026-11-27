@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="windows-1251"?>
 <PAYMENTSETTINGS xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
-  <ENABLE>false</ENABLE>
-  <TERMINALID>TinkoffBankTest</TERMINALID>
+  <ENABLE>true</ENABLE>
+  <TERMINALID>1617179765362DEMO</TERMINALID>
+  <APIURL>https://securepay.tinkoff.ru/v2/Init</APIURL>
+  <PASSWORD>AQAAANCMnd8BFdERjHoAwE/Cl+sBAAAAI99kOEqPmkGuW8TjL0rdqgQAAAACAAAAAAADZgAAwAAAABAAAABFf/e3ypujYsP3CPOsxL0CAAAAAASAAACgAAAAEAAAAN5jd4DtDvibVWU6GEonMycYAAAAZf2oR3lUcNEvAeVRToE+JVg5NwbVGT8uFAAAAFUp48jNWNx/LhfeUN3qFfn2temu</PASSWORD>
   <FRAME>false</FRAME>
   <LANGUAGE>ru</LANGUAGE>
 </PAYMENTSETTINGS>

@@ -1,0 +1,52 @@
+﻿@model  Einstein.WebUI.Models.CategoryViewModel
+<script>
+    function saveCategory(e) {
+        var validator = $("#category-add").kendoValidator().data("kendoValidator");
+
+        if (validator.validate()) {
+            $.ajax({
+                type: "POST",
+                url: "@Url.Action("SaveCategory", "EventsService") ",
+                datatype: 'json',
+                data: $('#category-add').serialize(),
+                success: function (data) {
+                         
+                    if (data.message == "OK") {
+                            var dropdownlist = $("#filterEventsCategory").data("kendoDropDownList");
+                            dropdownlist.dataSource.read().done(function () {
+                            dropdownlist.value(data.result.id);
+
+                        });
+                            closeWindow();
+                        }
+                        else {
+
+                            //$(".errors").text(data.errors);
+                            showError(data.errors);
+                        }
+                    },
+                error: function (xhr, ajaxOptions, thrownError) {
+                    //$(".errors").text(xhr.status + " " + thrownError);
+                    showError(xhr.status + " " + thrownError);
+                    }
+            });
+        }
+    }
+
+</script>
+
+<div class="k-edit-form-container" style="width:100%;  min-width:400px;">
+    <form id="category-add" style="height:100%;">
+        <div style="margin: 10px;">
+            @(Html.HiddenFor(m => m.id))
+        </div>
+        <div style="margin: 10px;">
+            @(Html.Kendo().TextBoxFor(p => p.name).HtmlAttributes(new { style = "width:100%;" }))
+            <span data-for="name" class="k-invalid-msg"></span>
+        </div>
+    </form>
+    <div class="k-edit-buttons k-state-default" style="padding:0.6em 0;height: 40px; width: 100%; ">
+        @(Html.Kendo().Button().Name("okAdd").Tag("div").HtmlAttributes(new { type = "button", @class = "k-primary" }).Icon("check").Content("Сохранить").Events(click => click.Click("saveCategory")))
+        @(Html.Kendo().Button().Name("cancelAdd").Tag("em").HtmlAttributes(new { type = "button" }).Icon("cancel").Content("Отмена").Events(click => click.Click("closeWindow")))
+    </div>
+</div>

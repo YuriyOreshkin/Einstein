@@ -40,9 +40,10 @@
                              .Name("mainMenu")
                              .Items(itemMenu =>
                              {
-                                 //item.Add().Text("Заявка").Action("Index", "Order");
+                                 
                                  itemMenu.Add().Encoded(false).Text("<span class=\"k-icon k-i-grid\"></span>Заявки").Action("GridView", "Order");
                                  itemMenu.Add().Encoded(false).Text("<span class=\"k-icon k-i-calendar\"></span>Календарь").Action("Index", "Scheduler");
+                                 //itemMenu.Add().Encoded(false).Text("<span class=\"k-icon k-i-myspace\"></span>Мероприятия").Action("Index", "Events");
                                  if (User.IsInRole("1"))
                                  {
                                      itemMenu.Add().Encoded(false).Text("<span class=\"k-icon k-i-gear\"></span>Администрирование").Items(items =>
@@ -51,8 +52,11 @@
                                          items.Add().Encoded(false).Text("<span class=\"k-icon k-i-user\"></span>Пользователи").Action("Index", "Users");
                                          items.Add().Encoded(false).Text("<span class=\"k-icon k-i-table-align-middle-center\"></span>Шаблоны").Action("Index", "Templates");
                                      });
+
                                  }
+
                                  itemMenu.Add().Encoded(false).Text("<span class=\"k-icon k-i-logout\"></span>Выход").Action("LogOff", "Account").HtmlAttributes(new { style = "float:right;" });
+                                 itemMenu.Add().Text(User.Identity.Name).HtmlAttributes(new { style = "float:right;" });
                              })
                            )
                        </text>)
@@ -113,6 +117,29 @@
     function Centered(notification)
     {
         notification.bind("show", onShow);
+    }
+
+
+    function ShowMessage(e) {
+
+        if (e.Errors) {
+            var message = "<strong>Ошибки:</strong>";
+            message += "<ul>"
+            $.each(e.Errors, function (key, value) {
+
+                if ('errors' in value) {
+                    $.each(value.errors, function () {
+                        message += "<li>" + this + "<br></li>";
+                    });
+                }
+            });
+            message += "</ul>"
+            showError(message, true);
+
+        }
+        else {
+            showSuccess("Заявка успешно создана!<p>На указанную Вами электронную почту направлено уведомление о регитрации.</p>", true);
+        }
     }
 
     function showSuccess(message,center)

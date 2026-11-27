@@ -13,6 +13,11 @@ using Newtonsoft.Json;
 using System.Data.Common.CommandTrees.ExpressionBuilder;
 using System.Runtime;
 using System.IO;
+using System.Threading.Tasks;
+using System.Net.Http;
+using System.Net;
+using System.Security.Cryptography.X509Certificates;
+using System.Net.Security;
 
 namespace Einstein.WebUI.Models
 {
@@ -21,13 +26,13 @@ namespace Einstein.WebUI.Models
 
         private IRepository entities;
         private IOrderSender sender;
-        private IPaymentServiceConfig payservice;
+        private IPaymentService payservice;
         private IBackgroundJobs backgroundJobs;
-        public OrdersService(IRepository entities, IOrderSender sender,IPaymentServiceConfig payservice, IBackgroundJobs _backgroundJobs)
+        public OrdersService(IRepository _entities, IOrderSender _sender,IPaymentService _payservice, IBackgroundJobs _backgroundJobs)
         {
-            this.entities = entities;
-            this.sender = sender;
-            this.payservice = payservice;
+            this.entities = _entities;
+            this.sender = _sender;
+            this.payservice = _payservice;
             this.backgroundJobs = _backgroundJobs;
         }
 
@@ -119,22 +124,116 @@ namespace Einstein.WebUI.Models
             
             return true;
         }
-        public PaymentFormViewModel InitPayment(OrderViewModel order) 
-        {
-            var payment = payservice.ReadSettings();
 
-            return new PaymentFormViewModel
+
+
+        //public PaymentInitResponseViewModel CreatePayment(OrderViewModel order)
+        //{
+
+        //    var parameters = new Dictionary<string, object>
+        //    {
+        //        { "TerminalKey", settings.TERMINALID},
+        //        { "Amount", ((order.amount-order.prepay)*100).ToString("0") },
+        //        { "OrderId", order.id.ToString() },
+        //        { "Description",  order.eventname }
+        //    };
+        //    parameters.Add("Password", settings.PASSWORD);
+        //    var token = GenerateToken(parameters);
+        //    parameters.Remove("Password");
+        //    parameters.Add("Token", token);
+
+        //    var data = new Dictionary<string, string>
+        //    {
+        //        { "Phone", order.phonenumber },
+        //        { "Email", order.email }
+        //    };
+
+        //    parameters.Add("DATA", data);
+        //    // Загрузка корневого сертификата Минцифры из файла
+        //    //var russianCert = new X509Certificate2(@"E:\windows_russian_trusted_root_ca\russian_trusted_root_ca.cer");
+        //    //var handler = new HttpClientHandler();
+        //    //handler.ClientCertificateOptions = ClientCertificateOption.Manual;
+        //    //handler.ClientCertificates.Add(russianCert);
+       // ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+        //    //var handler = new HttpClientHandler
+        //    //{
+        //    //    ServerCertificateCustomValidationCallback = (message, cert, chain, errors) =>
+        //    //    {
+        //    //        if (errors == SslPolicyErrors.None) return true;
+        //    //        if (cert == null || chain == null) return false;
+
+        //    //        // Добавляем наш сертификат в кастомную цепочку доверия
+        //    //        chain.ChainPolicy. CustomTrustStore.Add(russianCert);
+        //    //        chain.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
+
+        //    //        // Перепроверяем сертификат сервера с учетом нового корня
+        //    //        chain.Build(new X509Certificate2(cert));
+
+        //    //        foreach (var status in chain.ChainStatus)
+        //    //        {
+        //    //            // Игнорируем ошибку отсутствия в системном сторе, если цепочка сошлась по кастомному корню
+        //    //            if (status.Status != X509ChainStatusFlags.NoError &&
+        //    //                status.Status != X509ChainStatusFlags.UntrustedRoot)
+        //    //            {
+        //    //                return false;
+        //    //            }
+        //    //        }
+
+        //    //        return true;
+        //    //    }
+        //    //};
+
+
+        //    using (var client = new HttpClient())
+        //    {
+        //        var responce = client.PostAsJsonAsync(new Uri("https://securepay.tinkoff.ru/v2/Init"), parameters).Result;
+        //        var resultString = responce.Content.ReadAsStringAsync().Result;
+        //        var result = JsonConvert.DeserializeObject<PaymentInitResponseViewModel>(resultString);
+
+        //        return result;
+        //    }
+
+        //}
+
+
+        private string GenerateToken(Dictionary<string,object> parameters)
+        {
+            var sortedString = string.Concat(parameters.OrderBy(p => p.Key).Select(p => p.Value.ToString()));
+            var result = HashHelper.Sha256Utf8(sortedString);
+            return result;
+        }
+        //public PaymentFormViewModel InitPayment(OrderViewModel order) 
+        //{
+        //    var payment = payservice.ReadSettings();
+
+        //    return new PaymentFormViewModel
+        //    {
+        //        terminalkey = new ValuePaymentViewModel() { value = payment.TERMINALID },
+        //        order = new ValuePaymentViewModel() { value = order.id.ToString() },
+        //        frame = new ValuePaymentViewModel() { value = payment.FRAME.ToString() },
+        //        language = new ValuePaymentViewModel() { value =String.IsNullOrEmpty(payment.LANGUAGE) ? "ru" : payment.LANGUAGE },
+        //        email = new ValuePaymentViewModel() { value = order.email },
+        //        phone = new ValuePaymentViewModel() { value = order.phonenumber },
+        //        amount = new ValuePaymentViewModel() { value = (order.amount-order.prepay).ToString() },
+        //        description = new ValuePaymentViewModel() { value =order.eventname}
+        //    };
+        //}
+
+
+        public PaymentResponseViewModel InitPayment(OrderViewModel orderview)
+        {
+
+            var response = payservice.InitPayment(orderview.ToRequest(new PAYMENTINITREQUESTTBANK()));
+
+            return new PaymentResponseViewModel
             {
-                terminalkey = new ValuePaymentViewModel() { value = payment.TERMINALID },
-                order = new ValuePaymentViewModel() { value = order.id.ToString() },
-                frame = new ValuePaymentViewModel() { value = payment.FRAME.ToString() },
-                language = new ValuePaymentViewModel() { value =String.IsNullOrEmpty(payment.LANGUAGE) ? "ru" : payment.LANGUAGE },
-                email = new ValuePaymentViewModel() { value = order.email },
-                phone = new ValuePaymentViewModel() { value = order.phonenumber },
-                amount = new ValuePaymentViewModel() { value = (order.amount-order.prepay).ToString() },
-                description = new ValuePaymentViewModel() { value =order.eventname}
+                success = response.Success,
+                paymentURL = response.PaymentURL,
+                error = String.Format("{0}", response.Details),
+                frame=response.Frame
             };
         }
+
 
         public void Insert(OrderViewModel orderview, ModelStateDictionary modelState)
         {

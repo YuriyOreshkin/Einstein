@@ -15,7 +15,7 @@ namespace Einstein.WebUI.Models
 
         [DisplayName("Наименование")]
         [StringLength(100)]
-        [Required]
+        [Required(ErrorMessage = "Требуется поле {0}")]
         public string name { get; set; }
 
         public CATEGORY ToEntity(CATEGORY category)

@@ -1,0 +1,113 @@
+﻿
+@{
+    ViewBag.Title = "Мероприятия";
+}
+<div id="events-content">
+
+    <div id="filter-searcher" class="filter-section">
+
+        <span class="k-textbox k-space-left" style="width: 100%;">
+            @(Html.Kendo().DropDownList()
+                                                    .Name("filterEventsCategory")
+                                                    .OptionLabel("Все категории")
+                                                    .HtmlAttributes(new { style = "width: 100%;" })
+                                                    .DataTextField("name")
+                                                    .DataValueField("id")
+                                                    .Height(300)
+                                                    .NoDataTemplate("нет данных")
+                                                    .TemplateId("category-event-value-template")
+                                                    .FooterTemplateId("category-event-footer-template")
+                                                    .AutoBind(false)
+                                                    .DataSource(source => source.Read(read => read.Action("DropDownListCategories", "EventsService")))
+            )
+            <span class="k-icon k-i-categorize"></span>
+        </span>
+    </div>
+</div>
+<div id="window-details">
+    @(Html.Kendo().Window()
+                                        .Name("windowMessage")
+                                        .Modal(true)
+                                        .Visible(false)
+                                        .Resizable()
+                                        .Draggable()
+                                        .HtmlAttributes(new { @class = "k-popup-edit-form" })
+                                        .Events(ev => ev.Refresh("onWindowRefresh")/*.Close("onWindowClose")*/)
+        )
+</div>
+
+<script type="text/x-kendo-tmpl" id="category-event-footer-template">
+
+        <div class="command-buttons">
+              @(Html.Kendo().Button()
+                                            .Tag("a")
+                                            .Name("addCategoryButton")
+                                            .Content("<span class='k-icon k-i-add k-icon-24' style='margin-right: 2px;'></span><span>Добавить</span>")
+                                            .HtmlAttributes(new { style = "width:100%" })
+                                            .Events(events=>events.Click("addCategory"))
+                                            .ToClientTemplate()
+                                )
+        </div>
+
+</script>
+<script type="text/x-kendo-tmpl" id="category-event-value-template">
+     <div class="dropdown-item-container" style="display: flex; justify-content: space-between; align-items: center; width: 100%; heigth:100px">
+        <span class="category-event">#= name #</span>
+        <div class="action-buttons" style="float:right;">
+
+           <!-- Action Buttons inside the row -->
+            <div class="action-buttons">
+                    <button class="edit-action k-button" data-id="#: id #" data-name="#: name #" title="Изменить"><span class='k-icon k-i-edit k-icon-24'></span></button>
+                    <button class="delete-action k-button" data-id="#: id #" title="Удалить"><span class='k-icon k-i-delete k-icon-24'></span></button>
+            </div>
+    </div>
+</script>
+<script>
+
+    $(document).on("click", ".edit-action", function (e) {
+        e.stopPropagation();
+        var id = $(this).data("id");
+        var name = $(this).data("name");
+        showWindows("Изменить", "@Url.Action("Editor", "Events")", { id : id, name: name });
+
+    });
+
+    $(document).on("click", ".delete-action", function (e) {
+        e.stopPropagation();
+        var id = $(this).data("id");
+
+        console.log
+
+    });
+
+    function showWindows(title, url, data) {
+
+        var wnd = $("#windowMessage").data("kendoWindow");
+        ////Clean content
+        wnd.content("");
+        ////Set title
+        wnd.title(title);
+        ////Load content
+        wnd.refresh({
+            url: url,
+            type: "POST",
+            data: data
+        });
+    }
+
+    function closeWindow() {
+        var wnd = $("#windowMessage").data("kendoWindow");
+        wnd.close();
+    }
+
+    function onWindowRefresh(e) {
+        //Open
+        this.center().open();
+    }
+    //Click Add Button
+    function addCategory(e)
+    {
+        showWindows("Новая категория","@Url.Action("Editor", "Events")");
+    }
+
+</script>

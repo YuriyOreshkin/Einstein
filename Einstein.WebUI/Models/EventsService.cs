@@ -153,6 +153,15 @@ namespace Einstein.WebUI.Models
             return times;
         }
 
+
+        public CategoryViewModel ConvertToViewModel(CATEGORY category, CategoryViewModel view)
+        {
+            view.id = category.ID;
+            view.name = category.NAME;
+
+            return view;
+        }
+
         public EventViewModel ConvertToViewModel(EVENT task, EventViewModel view)
         {
 
@@ -188,6 +197,45 @@ namespace Einstein.WebUI.Models
             result = entities.Events.ToList().Select(task => ConvertToViewModel(task, new EventViewModel())).ToList();
 
             return result;
+        }
+
+
+        public IList<CategoryViewModel> GetCategories()
+        {
+
+            IList<CategoryViewModel>  result = entities.Categories.ToList().Select(cat => ConvertToViewModel(cat, new CategoryViewModel())).ToList();
+
+            return result;
+        }
+
+        public void AddUpdateCategory(CategoryViewModel category, ModelStateDictionary modelState)
+        {
+            if (modelState.IsValid)
+            {
+                var entity = category.ToEntity(new CATEGORY());
+                if (category.id == 0)
+                {
+                    
+                    entities.AddCategory(entity);
+                }
+                else
+                {
+                    entity = entities.Categories.FirstOrDefault(c => c.ID == category.id);
+                    if (entity == null)
+                    {
+                        modelState.AddModelError("Category", String.Format("Категория '{0}' не обнаружена в базе данных!", category.name));
+                    }
+                    else
+                    {
+                        //TODO Validate not found
+                        entity = category.ToEntity(entity);
+                        entities.UpdateCategory(entity);
+                    }
+                }
+                
+                category = ConvertToViewModel(entity,category);
+
+            }
         }
 
         public IEnumerable<EventViewModel> Read()

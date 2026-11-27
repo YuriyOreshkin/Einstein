@@ -19,12 +19,27 @@ namespace Einstein.WebUI.Models
        public ValuePaymentViewModel  order { get; set; }
 
        public ValuePaymentViewModel description { get; set; }
+
+      
     }
 
     public class ValuePaymentViewModel 
     {
        public string value { get; set; }
     }
+
+
+   public class PaymentResponseViewModel
+    {
+        public bool success { get; set; }
+        public string paymentURL { get; set; } 
+
+        public string error { get; set; }
+
+        public bool frame { get; set; }
+    }
+
+   
 
     public class PaymentNotificationViewModel
     {
@@ -50,6 +65,7 @@ namespace Einstein.WebUI.Models
         public string Pan { get; set; }
         //ExpDate String Срок действия карты
         public string ExpDate { get; set; }
+
 
         public PAYMENT ToEntity(PAYMENT payment)
         {

@@ -17,7 +17,7 @@ namespace Einstein.WebUI.Controllers.Services
     {
 
         private OrdersService ordersService;
-        public OrderServiceController(IRepository _repository, IOrderSender sender, IPaymentServiceConfig payservice, IBackgroundJobs backgroundJobs)
+        public OrderServiceController(IRepository _repository, IOrderSender sender, IPaymentService payservice, IBackgroundJobs backgroundJobs)
         {
             ordersService = new OrdersService(_repository, sender, payservice, backgroundJobs);
         }
@@ -133,17 +133,30 @@ namespace Einstein.WebUI.Controllers.Services
                 {
                     ordersService.Insert(order, ModelState);
 
-                    var message = String.Format("Новая заявка от {0} по мероприятию {1} на дату {2} и время  {3}", order.email, order.eventname, order.dateevent.ToShortDateString(), order.timeevent);
-                    SendSignal(message);
-                    //Отсылаем уведомление
-                    ordersService.SendNotification(order);
+                    if (ModelState.IsValid)
+                    {
+                        var message = String.Format("Новая заявка от {0} по мероприятию {1} на дату {2} и время  {3}", order.email, order.eventname, order.dateevent.ToShortDateString(), order.timeevent);
+                        SendSignal(message);
+                        //Отсылаем уведомление
+                        ordersService.SendNotification(order);
 
-                    var payment = ordersService.InitPayment(order);
-                    return Json(payment);
+                        var payment = ordersService.InitPayment(order);
+                        if (payment.success)
+                        {
+                            return Json( new { url = payment.paymentURL, target = payment.frame ? "_blank": "_self"  });
+                        }
+                        else
+                        {
+                            ModelState.AddModelError("error", payment.error);
+                        }
+
+                    }
+
                 }
-                catch 
+                catch(Exception exc) 
                 {
                     ModelState.AddModelError("error", "Не удалось внести заявку.");
+                    ModelState.AddModelError("error", exc.InnerException.Message);
                 }
             }
 
@@ -158,7 +171,15 @@ namespace Einstein.WebUI.Controllers.Services
                 try
                 {
                     var payment = ordersService.InitPayment(order);
-                    return Json(payment);
+                    if (payment.success)
+                    {
+                        return Json(new { url = payment.paymentURL, target = payment.frame ? "_blank" : "_self" });
+                    }
+                    else
+                    {
+                        ModelState.AddModelError("error", payment.error);
+                    }
+                   
                 }
                 catch 
                 {

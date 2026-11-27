@@ -19,6 +19,12 @@ namespace Einstein.WebUI.Models
         [Required]
         [DisplayName("Язык")]
         public string language { get; set; }
+        [Required]
+        [DisplayName("Пароль")]
+        public string password { get; set; }
+        [Required]
+        [DisplayName("URL")]
+        public string apiurl { get; set; }
 
         public PAYMENTSETTINGS ToEntity(PAYMENTSETTINGS settings)
         {
@@ -27,6 +33,8 @@ namespace Einstein.WebUI.Models
             settings.TERMINALID = terminalid;
             settings.FRAME = frame;
             settings.LANGUAGE = language;
+            settings.PASSWORD = password;
+            settings.APIURL = apiurl;
             return settings;
         }
 

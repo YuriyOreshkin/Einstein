@@ -39,16 +39,27 @@
             <legend class="k-form-legend" style="padding-left:15px;">Настройки платежной системы</legend>
             <div style="margin: 0 15px">
                 <div class="k-form-field">
-
                     <label class="k-label k-form-label" for="Enable">Сервис оплаты включен:</label>
                     <span class="k-form-field-wrap">
                         @Html.Kendo().SwitchFor(m => m.enablepass).Messages(ms => ms.Checked("Да").Unchecked("Нет")).Events(ev => ev.Change("savePaymentSettings"))
                     </span>
                 </div>
                 <div class="k-form-field">
+                    @Html.LabelFor(m => m.apiurl)
+                    <div class="k-form-field-wrap">
+                        @Html.Kendo().TextBoxFor(m => m.apiurl).HtmlAttributes(new { style = "width:100%;", type = "url" })
+                    </div>
+                </div>
+                <div class="k-form-field">
                     @Html.LabelFor(m => m.terminalid)
                     <div class="k-form-field-wrap">
                         @Html.Kendo().TextBoxFor(m => m.terminalid).HtmlAttributes(new { style = "width:100%;" })
+                    </div>
+                </div>
+                <div class="k-form-field">
+                    @Html.LabelFor(m => m.password)
+                    <div class="k-form-field-wrap">
+                        @Html.Kendo().TextBoxFor(m => m.password).HtmlAttributes(new { type = "password", style = "width:100%;" })
                     </div>
                 </div>
                 <div class="k-form-field">

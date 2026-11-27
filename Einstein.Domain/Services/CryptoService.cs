@@ -11,12 +11,7 @@ namespace Einstein.Domain.Services
     {
         private const string salt = "агслнщг";
 
-        private byte[] GetEntropy(string EntropyString)
-        {
-
-            MD5 md5 = MD5.Create();
-            return md5.ComputeHash(Encoding.UTF8.GetBytes(EntropyString));
-        }
+       
 
         public string EncryptPassword(string ProxyPassword)
         {
@@ -24,7 +19,7 @@ namespace Einstein.Domain.Services
             //if (string.IsNullOrEmpty(ProxyUser))
             //    return false;
 
-            byte[] entropy = GetEntropy(salt);
+            byte[] entropy =HashHelper.GetEntropy(salt);
             byte[] pass = Encoding.UTF8.GetBytes(ProxyPassword);
             byte[] crypted = ProtectedData.Protect(pass,
                 entropy, DataProtectionScope.LocalMachine);
@@ -40,7 +35,7 @@ namespace Einstein.Domain.Services
 
             pass = Convert.FromBase64String(ProxyPassword);
 
-            byte[] entropy = GetEntropy(salt);
+            byte[] entropy = HashHelper.GetEntropy(salt);
 
             pass = ProtectedData.Unprotect(pass, entropy,
                     DataProtectionScope.LocalMachine);
@@ -49,5 +44,7 @@ namespace Einstein.Domain.Services
 
             return ProxyPassword;
         }
+
+        
     }
 }

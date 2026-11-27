@@ -24,6 +24,8 @@ namespace Einstein.Domain.Services
         
         public virtual DbSet<USER> Users { get; set; }
         public virtual DbSet<ROLE> Roles { get; set; }
+
+        public virtual DbSet<CATEGORY> Categories { get; set; }
     }
 
     public class EFRepository : IRepository, IDisposable
@@ -153,6 +155,32 @@ namespace Einstein.Domain.Services
         {
             db.Users.Remove(user);
             db.SaveChanges();
+        }
+
+        public void AddCategory(CATEGORY category)
+        {
+            db.Categories.Add(category);
+            db.SaveChanges();
+        }
+
+        public void UpdateCategory(CATEGORY category)
+        {
+            db.Entry(category).State = EntityState.Modified;
+            db.SaveChanges();
+        }
+
+        public void DeleteCategory(CATEGORY category)
+        {
+            db.Categories.Remove(category);
+            db.SaveChanges();
+        }
+
+        public IQueryable<CATEGORY> Categories
+        {
+            get
+            {
+                return db.Categories;
+            }
         }
     }
 }

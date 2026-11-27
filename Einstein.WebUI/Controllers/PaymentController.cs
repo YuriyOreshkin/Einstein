@@ -16,7 +16,7 @@ namespace Einstein.WebUI.Controllers
     public class PaymentController : ApiController
     {
         private OrdersService ordersService;
-        public PaymentController(IRepository _repository, IOrderSender sender, IPaymentServiceConfig payservice, IBackgroundJobs backgroundJobs)
+        public PaymentController(IRepository _repository, IOrderSender sender, IPaymentService payservice, IBackgroundJobs backgroundJobs)
         {
             ordersService = new OrdersService(_repository, sender, payservice,backgroundJobs);
         }

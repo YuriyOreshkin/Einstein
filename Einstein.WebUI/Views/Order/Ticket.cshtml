@@ -2,14 +2,14 @@
 @{
     ViewBag.Title = "еБилет";
 }
-<script src="https://securepay.tinkoff.ru/html/payForm/js/tinkoff_v2.js"></script>
+@*<script src="https://securepay.tinkoff.ru/html/payForm/js/tinkoff_v2.js"></script>*@
 
 <div class="k-edit-form-container" style="margin-left: auto; margin-right: auto; width : 600px; margin-top: 20px;">
-    @*<div style="width: 600px; margin: 20px; ">*@
+    <div class="content-wrapper" style="width: 600px; padding: 0 10px; font-family: DejaVu Sans">
         @Html.Raw(Model.GetType().GetProperty("body").GetValue(Model, null))
 
-    @*</div>*@
-            <span id="order-id" style="display:none">@Model.GetType().GetProperty("orderid").GetValue(Model, null)</span>
+    </div>
+        <span id="order-id" style="display:none">@Model.GetType().GetProperty("orderid").GetValue(Model, null)</span>
         <div class="k-edit-buttons k-state-default">
             @if (Model.GetType().GetProperty("topay").GetValue(Model, null) != null && Model.GetType().GetProperty("topay").GetValue(Model, null) > 0)
             {
@@ -64,7 +64,8 @@
                     }
                     else {
                         try {
-                            pay(data);
+                            window.open(data.url, data.target);
+                            /*pay(data);*/
                         }
                         catch (err) {
                             showError(err);

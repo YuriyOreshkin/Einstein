@@ -29,7 +29,9 @@ namespace Einstein.WebUI.Controllers.Services
                     enablepass = settings.ENABLE,
                     terminalid = settings.TERMINALID,
                     frame=settings.FRAME,
-                    language=settings.LANGUAGE
+                    language=settings.LANGUAGE,
+                    password=settings.PASSWORD,
+                    apiurl=settings.APIURL
                 };
 
                 return PartialView(view);

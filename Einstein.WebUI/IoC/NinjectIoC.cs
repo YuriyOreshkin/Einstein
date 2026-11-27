@@ -45,6 +45,7 @@ namespace Einstein.WebUI.IoC
             ninjectKernel.Bind<IBackgroundJobs>().To<EMailBackgroundJobs>().InSingletonScope();
             ninjectKernel.Bind<IUsers>().To<RepositoryUsers>().InSingletonScope();
             ninjectKernel.Bind<ICryptoService>().To<CryptoService>().InSingletonScope();
+            ninjectKernel.Bind<IPaymentService>().To<TBankApiPaymentService>().InSingletonScope();
             return ninjectKernel;
         }
     }

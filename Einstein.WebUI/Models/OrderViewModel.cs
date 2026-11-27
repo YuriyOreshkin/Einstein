@@ -96,5 +96,20 @@ namespace Einstein.WebUI.Models
 
             return order;
         }
+        public PAYMENTINITREQUESTTBANK ToRequest(PAYMENTINITREQUESTTBANK request)
+        {
+
+            request.OrderId = id.ToString() ;
+            request.Amount =((amount - prepay) * 100).ToString("0");
+            request.Description = eventname;
+            request.DATA = new DATA
+            {
+                Phone = unMask(phonenumber),
+                Email = email
+            };
+
+            return request;
+        }
+
     }
 }

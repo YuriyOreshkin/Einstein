@@ -11,18 +11,19 @@ namespace Einstein.Domain.Services
     {
         private string filename;
         private IXmlService xml;
-
-        public XMLPaymentServiceConfig(string _filename, IXmlService _xml)
+        private ICryptoService crypto;
+        public XMLPaymentServiceConfig(string _filename, IXmlService _xml,ICryptoService _crypto)
         {
           
             filename = _filename;
             xml = _xml;
+            crypto = _crypto;
         }
 
         
         public void SaveSettings(PAYMENTSETTINGS settings)
         {
-            
+            settings.PASSWORD = crypto.EncryptPassword(settings.PASSWORD);
             xml.SaveSettings(settings, typeof(PAYMENTSETTINGS), filename);
 
         }
@@ -33,7 +34,7 @@ namespace Einstein.Domain.Services
             {
 
                 PAYMENTSETTINGS settings = (PAYMENTSETTINGS)xml.ReadSettings(typeof(PAYMENTSETTINGS), filename);
-                
+                settings.PASSWORD = crypto.DecryptPassword(settings.PASSWORD);
                 return settings;
             }
             else
@@ -41,10 +42,11 @@ namespace Einstein.Domain.Services
                 PAYMENTSETTINGS settings = new PAYMENTSETTINGS
                 {
                     ENABLE = false,
+                    APIURL= @"https://pay.api.ru/v2/Init",
                     TERMINALID = "TinkoffBankTest",
                     FRAME=false,
-                    LANGUAGE= "ru"
-
+                    LANGUAGE= "ru",
+                    PASSWORD= ""
 
                 };
 
@@ -57,6 +59,7 @@ namespace Einstein.Domain.Services
 
         public void Save(string text)
         {
+
             File.WriteAllText(Path.Combine(Path.GetDirectoryName(filename),"payresponce.txt"), text);
         }
     }
